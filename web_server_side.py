@@ -210,11 +210,11 @@ def get_ss_data(**args):
     draw = args['draw'] 
     row = int(args['start'])
     rowperpage = int(args['length'])
-    searchValue = args.get("search[value]", "")  # Avoid KeyError if key is missing
+    searchValue = args.get("search[value]", "")  # avoid KeyError if key is missing
     res = args["res"]
     sortColumn = int(args["order[0][column]"])
     sortDirection = args["order[0][dir]"]
-    sdata = copy.deepcopy(data[res])  # Assuming data is a global variable
+    sdata = copy.deepcopy(data[res])  # data is a global variable
     sdata["rows"].sort(key=lambda x: (x[sortColumn] is None, str(x[sortColumn])), reverse=sortDirection == "desc")
     if searchValue:
         start = datetime.now()
@@ -227,7 +227,7 @@ def get_ss_data(**args):
         iTotalDisplayRecords = len(foundTuples)
         end = datetime.now()
         td = (end - start).total_seconds() * 10**3
-        logger.error("PENIS: search took %sms" % td)  # Assuming logger is defined elsewhere
+        logger.error("PENIS: search took %sms" % td)  
     else: 
         iTotalDisplayRecords = len(sdata["rows"])
         sdata["rows"] = sdata["rows"][row:row+rowperpage]
