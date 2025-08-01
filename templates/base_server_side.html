@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style>
+
+.dt-bootstrap5{
+  padding: 13px;
+}
+.top-buffer {
+   margin: 20px; 
+  }
+.row {
+  width: max-content;
+}
+
+.resourceButton1 {
+  display: inline-block;
+  outline: 0;
+  text-align: center;
+  cursor: pointer;
+  padding: 13px;
+  vertical-align: top;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  transition: all .3s ease;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 16px;
+  font-size: 11px;
+  position: relative;
+}
+
+.lightRed {
+  --bs-table-bg: #f0aaaa; 
+}
+.darkRed {
+  --bs-table-bg: #4a2c3f;
+}
+
+</style>
+<script type="text/javascript" charset="utf8" src="/static/jquery-3.7.1.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/jquery.dataTables.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/dataTables.bootstrap5.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/dataTables.buttons.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/vfs_fonts.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/dataTables.bootstrap5.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/jszip.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/buttons.html5.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/buttons.print.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/jquery.highlight.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/buttons.bootstrap5.min.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/mark.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/datatables.mark.js"></script>
+<script type="text/javascript" charset="utf8" src="/static/bootstrap-toggle.min.js"></script>
+
+
+<link rel="stylesheet" type="text/css" href="/static/bootstrap.min.css">
+<link rel="stylesheet" type="text/css" href="/static/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" type="text/css" href="/static/buttons.bootstrap5.css">
+<link rel="stylesheet" type="text/css" href="/static/datatables.mark.min.css">
+<link rel="stylesheet" type="text/css" href="/static/bootstrap-toggle.min.css">
+
+
+<script type="text/javascript">
+
+
+let prefers = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+let html = document.querySelector('html');
+  
+html.classList.add(prefers);
+html.setAttribute('data-bs-theme', prefers);
+
+$(document).ready(function() {
+  $('table.display').each(function(i) {
+    var thisTable = $(this);
+    var table_header_value = thisTable.attr('dtype');
+    console.log(table_header_value);
+    var table = thisTable.DataTable({
+          mark: true,
+          columnDefs: [
+            {
+              targets: 4, 
+              visible: false
+            }
+          ] ,
+          createdRow: function(row, data, dataIndex){
+            if(data[4] ==  "iamDisabled"){
+              $(row).addClass((prefers == "dark") ? 'darkRed' : 'lightRed');
+            }
+          },
+          dom:"<'row top-buffer'B><'row'<'col align-self-start'l><'col align-self-start "+table_header_value+"_pidobir'><'col align-self-end'f>>" +
+          "<'row'<'col-sm-12'tr>>" +
+          "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+          buttons: {
+            name: "primary",
+            buttons: ['copy', 'csv', 'excel'],
+           },
+          lengthMenu: [[150,500,-1], [150,500,"All"]],
+          lengthChange: true,
+          searchHighlight: true, 
+          orderCellsTop: true,
+          fixedHeader: true,
+          searchDelay: 1500, 
+          serverSide: true, // delete?
+          serverMethod: "post", // delete? 
+          processing: true,
+          ajax:{ 
+            dataType: 'json',
+            contenType: 'application/json',
+            url: '/ajaxfile/', // ajax
+            dataSrc: 'rows',
+            data: function (d) {
+                      d.res = table_header_value
+            }
+          }
+
+    });
+    var toggleButton = document.createElement("button");
+    toggleButton.setAttribute("class","btn btn-success");
+    toggleButton.setAttribute("onclick", "setDisabled(this)")
+    toggleButton.setAttribute("disabledactive", "false");
+    toggleButton.setAttribute("disabled",'')
+    toggleButton.textContent = "DISABLED ONLY";
+    toggleButton.setAttribute("data-bs-toggle", "button");
+    toggleButton.setAttribute("button-type", "disabledview");
+    toggleButton.setAttribute("button-res", table_header_value)
+    document.getElementsByClassName(table_header_value+'_pidobir')[0].appendChild(toggleButton);
+  })
+  var all = document.querySelectorAll("[id=resourceButton]");
+  all[0].click(); 
+  }
+);
+
+
+function setDisabled(obj) {
+  var table = obj.getAttribute('button-res');
+  var y = document.querySelector("[dtype="+table+"]");
+  var x = y.closest('#table_id_wrapper');
+    if (obj.getAttribute('disabledactive') == "true") {
+      rows = y.querySelectorAll('tr');
+      for (var i = 0, max = rows.length; i < max; i++) {
+        rows[i].removeAttribute('style')
+      }
+      obj.setAttribute("disabledactive", "false");
+      obj.setAttribute("class","btn btn-success");
+      obj.textContent = "DISABLED ONLY";
+    } else if (obj.getAttribute('disabledactive') == "false") {
+      obj.setAttribute("disabledactive", "true");
+      var disabledStyle = (prefers == "dark") ? 'darkRed' : 'lightRed'
+      var qs = 'tr.odd:not(.'+disabledStyle+'),tr.even:not(.'+disabledStyle+')'
+      rows = y.querySelectorAll(qs);
+      for (var i = 0, max = rows.length; i < max; i++) {
+        // rows[i].style.display = "none";
+        rows[i].style.display = 'none'
+      }
+      obj.setAttribute("class","btn btn-danger active");
+      obj.textContent = "SHOW ALL";
+  }
+  console.log(table)
+  console.log(y)
+  console.log(x)
+}
+
+function openTable(obj) {
+  var table = obj.getAttribute('btype');
+  var y = document.querySelector("[dtype="+table+"]");
+  var x = y.closest('#table_id_wrapper');
+  var all = document.querySelectorAll("[id=table_id_wrapper]");
+  var allButtons = document.querySelectorAll("[id=resourceButton]");
+  for (var i = 0, max = all.length; i < max; i++) {
+    all[i].style.display = "none";
+    allButtons[i].classList.remove("active");
+    allButtons[i].removeAttribute("aria-pressed");
+    allButtons[i].style.display = "inline-block";
+    }
+    console.log(prefers);
+    x.style.display = "inline-block";
+    obj.classList.add("active");
+    obj.setAttribute("data-bs-toggle", "button");
+    obj.setAttribute("aria-pressed", "true");
+
+}
+
+
+</script>
+    <title>{% block title %} {% endblock %}</title>
+  </head>
+  <body>
+
+    {% block table %} {% endblock %}
+
+  </body>
+</html>

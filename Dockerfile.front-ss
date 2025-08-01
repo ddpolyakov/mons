@@ -3,6 +3,6 @@ COPY requirements.txt /
 RUN pip3 install -r requirements.txt 
 COPY ./templates /templates
 COPY ./static /static
-COPY web.py /
+COPY web_server_side.py /web.py
 EXPOSE 9999
 ENTRYPOINT [ "python3", "web.py" ] 
